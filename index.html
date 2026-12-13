@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VIRAL BOOM // CYBER GRID</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050711;
+      --bg-panel: rgba(12, 17, 36, 0.86);
+      --bg-input: rgba(5, 9, 22, 0.92);
+      --text-main: #eef6ff;
+      --text-dim: #8899be;
+      --neon-cyan: #00f5ff;
+      --neon-magenta: #ff2a85;
+      --neon-violet: #9d4edd;
+      --neon-amber: #ffb703;
+      --neon-lime: #39ff14;
+      --border-glow: rgba(0, 245, 255, 0.28);
+      --border-soft: rgba(157, 78, 221, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 92px;
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(0, 245, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(255, 42, 133, 0.14), transparent 45%),
+        linear-gradient(to right, rgba(0, 245, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(157, 78, 221, 0.04) 1px, transparent 1px);
+      background-size: auto, auto, 24px 24px, 24px 24px;
+      color: var(--text-main);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: "Orbitron", sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .header {
+      position: relative;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.12), inset 0 0 12px rgba(157, 78, 221, 0.08);
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet), var(--neon-magenta));
+    }
+
+    .user-handle {
+      font-family: "Orbitron", sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
+    }
+
+    .balance-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--neon-lime);
+      text-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(0, 245, 255, 0.12);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 245, 255, 0.4);
+    }
+
+    .badge.pro {
+      background: rgba(255, 42, 133, 0.16);
+      color: #ff70ad;
+      border-color: rgba(255, 42, 133, 0.55);
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.25);
+    }
+
+    .badge.amber {
+      background: rgba(255, 183, 3, 0.14);
+      color: var(--neon-amber);
+      border-color: rgba(255, 183, 3, 0.45);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 8px 4px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: rgba(12, 17, 36, 0.72);
+      color: var(--text-dim);
+      font-family: "Orbitron", sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(255, 42, 133, 0.22));
+      color: var(--text-main);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.28);
+    }
+
+    .card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-family: "Orbitron", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--text-dim); font-size: 12px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 245, 255, 0.22);
+      background: var(--bg-input);
+      color: var(--text-main);
+      margin-top: 4px;
+      margin-bottom: 8px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.22);
+    }
+
+    button {
+      border: 1px solid rgba(0, 245, 255, 0.55);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00c8d7, #7b2cbf);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.22);
+      transition: transform 0.1s ease, box-shadow 0.18s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    button.secondary {
+      background: rgba(157, 78, 221, 0.14);
+      border-color: rgba(157, 78, 221, 0.45);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    button.magenta {
+      background: linear-gradient(135deg, #ff2a85, #7b2cbf);
+      border-color: rgba(255, 42, 133, 0.7);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.28);
+    }
+
+    button.small { padding: 6px 9px; font-size: 11px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      background: rgba(8, 12, 28, 0.85);
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 2px;
+      box-shadow: none;
+    }
+
+    .chip.selected {
+      background: rgba(0, 245, 255, 0.18);
+      color: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      background: rgba(7, 11, 25, 0.96);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.25);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div id="userTitle" class="user-handle">INICIALIZANDO...</div>
+      <div class="muted" id="planMeta">Conectando con Telegram WebApp...</div>
+    </div>
+    <div style="text-align:right;">
+      <div id="balanceBox" class="balance-val">0 GLD</div>
+      <span id="planBadge" class="badge">GRATIS</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dir">GRID</button>
+    <button class="tab-btn" data-tab="mine">CAMPAÑAS</button>
+    <button class="tab-btn" data-tab="shop">CARRITO</button>
+    <button class="tab-btn" data-tab="more">RED/REF</button>
+    <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin">ADMIN</button>
+  </div>
+
+  <!-- TAB 1: DIRECTORIO -->
+  <section id="tab-dir">
+    <div class="card">
+      <div class="row">
+        <input id="dirSearch" placeholder="Buscar campaña en el grid..." style="margin:0; flex:1;" />
+        <button onclick="loadDirectory(0)">Buscar</button>
+      </div>
+      <div id="dirCategories" style="margin-top:8px;"></div>
+    </div>
+    <div id="dirList"></div>
+    <div class="row-between" id="dirPager"></div>
+  </section>
+
+  <!-- TAB 2: MIS CAMPAÑAS + EDITOR -->
+  <section id="tab-mine" class="hidden">
+    <div class="card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="card-title">EDITOR DE CAMPAÑA</span>
+        <button class="small secondary" onclick="resetEditor()">Nueva</button>
+      </div>
+      <label class="muted">Título</label>
+      <input id="edTitle" placeholder="Título de la campaña" />
+      <label class="muted">Descripción</label>
+      <textarea id="edDesc" rows="2" placeholder="Describe qué obtendrá el usuario"></textarea>
+      <label class="muted">Contenido desbloqueable</label>
+      <textarea id="edLocked" rows="2" placeholder="Enlace, código o mensaje secreto"></textarea>
+      <div class="row">
+        <div style="flex:1;">
+          <label class="muted">Visibilidad</label>
+          <select id="edVisibility">
+            <option value="public">Pública</option>
+            <option value="private">Privada</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label class="muted">Amigos requeridos</label>
+          <input id="edFriends" type="number" min="0" value="0" />
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1;">
+          <label class="muted">Canal (@canal o ID)</label>
+          <input id="edChannel" placeholder="@mi_canal" />
+        </div>
+        <div style="flex:1;">
+          <label class="muted">Grupo (@grupo o ID)</label>
+          <input id="edGroup" placeholder="@mi_grupo" />
+        </div>
+      </div>
+      <label class="muted">Enlace a visitar (https://...)</label>
+      <input id="edUrl" placeholder="https://ejemplo.com" />
+      <div class="row">
+        <div style="flex:1;">
+          <label class="muted">Inicio (YYYY-MM-DD HH:mm)</label>
+          <input id="edStart" placeholder="Opcional" />
+        </div>
+        <div style="flex:1;">
+          <label class="muted">Fin (YYYY-MM-DD HH:mm)</label>
+          <input id="edEnd" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="muted">Categorías:</div>
+      <div id="edCategories" style="margin-bottom:10px;"></div>
+      <div class="row">
+        <button class="secondary" onclick="saveCampaign('draft')">Guardar borrador</button>
+        <button class="magenta" onclick="saveCampaign('publish')">Publicar / Revisión</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <button class="small secondary" onclick="loadMyCampaigns('all')">Todas</button>
+        <button class="small secondary" onclick="loadMyCampaigns('active')">Activas</button>
+        <button class="small secondary" onclick="loadMyCampaigns('pending_review')">Revisión</button>
+        <button class="small secondary" onclick="loadMyCampaigns('rejected')">Rechazadas</button>
+      </div>
+      <div id="myCampaignsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CARRITO MODULAR Y TIENDA -->
+  <section id="tab-shop" class="hidden">
+    <div class="card">
+      <div class="card-title">CARRITO DE AMPLIACIONES MODULARES</div>
+      <div class="muted font-mono" id="addonStockInfo" style="margin:6px 0 8px;"></div>
+      <div id="addonSelector" style="margin-bottom:8px;"></div>
+      <div id="proModesBox" class="hidden" style="margin-bottom:8px;">
+        <div class="muted">Modos PRO (puedes marcar varios):</div>
+        <div id="proModesChips"></div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="small secondary" onclick="addQty(1)">+1 ud</button>
+        <button class="small secondary" onclick="addQty(2)">+2 uds</button>
+        <button class="small secondary" onclick="addQty(3)">+3 uds</button>
+        <span class="muted font-mono" id="pendingQtyLabel">Pendiente: 1 ud</span>
+        <button class="small" onclick="addToCart()">Añadir al carrito</button>
+      </div>
+      <div class="muted">Duración:</div>
+      <div id="durationChips" style="margin-bottom:8px;"></div>
+      <div id="cartItemsBox" style="margin-bottom:10px;"></div>
+      <div class="row">
+        <button class="secondary" onclick="clearCart()">Vaciar</button>
+        <button class="magenta" onclick="checkoutCart()" id="checkoutBtn">Pagar carrito</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PLAN PRO Y RECARGA CON ESTRELLAS</div>
+      <div class="row" style="margin:8px 0;" id="proPlansBox"></div>
+      <div class="muted">Recargar saldo con Telegram Stars:</div>
+      <div class="row" style="margin-top:6px;" id="starsPacksBox"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CANALES, REFERIDOS Y NOTIFICACIONES -->
+  <section id="tab-more" class="hidden">
+    <div class="card">
+      <div class="card-title">CANALES VINCULADOS</div>
+      <div class="muted" id="channelsLimitInfo" style="margin:6px 0 8px;"></div>
+      <div class="row">
+        <input id="channelRefInput" placeholder="@canal o -100..." style="margin:0; flex:1;" />
+        <button onclick="linkChannel()">Vincular</button>
+      </div>
+      <div id="channelsList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PROGRAMA DE REFERIDOS</div>
+      <div id="referralStatsBox" style="margin:6px 0;"></div>
+      <button class="small secondary" onclick="copyReferralLink()">Copiar enlace de invitación</button>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">NOTIFICACIONES</span>
+        <button class="small secondary" onclick="loadNotifications()">Actualizar</button>
+      </div>
+      <div id="notificationsList" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: ADMINISTRACIÓN -->
+  <section id="tab-admin" class="hidden">
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">PANEL DE ADMINISTRACIÓN</span>
+        <button class="small secondary" onclick="loadAdminOverview()">Refrescar</button>
+      </div>
+      <div class="muted font-mono" id="adminStatsBox" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">CAMPAÑAS EN REVISIÓN</div>
+      <input id="adminRejectReason" placeholder="Motivo de rechazo (si rechazas campaña o solicitud)" />
+      <div id="adminPendingCampaigns" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SOLICITUDES DE DESTACAR / PATROCINAR</div>
+      <div id="adminPendingRequests" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">GESTIÓN DE USUARIOS</div>
+      <div class="row" style="margin-top:6px;">
+        <input id="adminTargetUid" type="number" placeholder="Telegram ID" style="margin:0; flex:1;" />
+        <input id="adminAmount" type="number" placeholder="GLD o Días" style="margin:0; width:108px;" />
+      </div>
+      <input id="adminDmText" placeholder="Mensaje directo opcional (DM)" />
+      <div class="row">
+        <button class="small" onclick="adminUserAction('adjust_gld')">Ajustar GLD</button>
+        <button class="small secondary" onclick="adminUserAction('grant_vip')">+Días PRO</button>
+        <button class="small secondary" onclick="adminUserAction('toggle_ban')">Ban/Unban</button>
+        <button class="small secondary" onclick="adminUserAction('dm')">Enviar DM</button>
+      </div>
+      <div id="adminUsersList" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor("#050711");
+        tg.setBackgroundColor("#050711");
+      } catch (_) {}
+    }
+
+    // Pon aquí la URL base de tu Edge Function de Supabase, ej.:
+    // const API_BASE = "https://abcdefghij.supabase.co/functions/v1/viral-boom-bot";
+    const API_BASE = "";
+
+    const state = {
+      initData: tg?.initData || "",
+      bootstrap: null,
+      selectedDirCategory: "",
+      dirPage: 0,
+      editingId: null,
+      selectedEditorCats: [],
+      myCampaignsMap: {},
+      pendingBoostsMap: {},
+      cart: {
+        activeAddon: "addon_extra_campaign_slot",
+        pendingQty: 1,
+        selectedModes: ["group"],
+        duration: "7d",
+        items: [],
+      },
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = `> ${msg}`;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": state.initData,
+        ...(opts.headers || {}),
+      };
+      const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `Error HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["dir", "mine", "shop", "more", "admin"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        });
+        if (tab === "dir") loadDirectory(state.dirPage);
+        if (tab === "mine") loadMyCampaigns("all");
+        if (tab === "shop") renderShop();
+        if (tab === "more") { renderMore(); loadNotifications(); }
+        if (tab === "admin") loadAdminOverview();
+      });
+    });
+
+    async function initApp() {
+      try {
+        const boot = await apiFetch("/api/bootstrap");
+        state.bootstrap = boot;
+        renderHeader();
+        renderDirCategories();
+        renderEditorCategories();
+        renderShop();
+        renderMore();
+        await loadDirectory(0);
+      } catch (err) {
+        document.getElementById("planMeta").textContent =
+          "Abre la Mini App desde el botón del bot en Telegram.";
+        showToast(err.message);
+      }
+    }
+
+    function renderHeader() {
+      const b = state.bootstrap;
+      if (!b) return;
+      const coin = b.coin_symbol || "GLD";
+      const u = b.user || {};
+      document.getElementById("userTitle").textContent =
+        u.username ? `@${u.username}` : (u.first_name || `USER_${u.id}`);
+      document.getElementById("balanceBox").textContent = `${b.balance ?? 0} ${coin}`;
+      const badge = document.getElementById("planBadge");
+      if (b.capabilities?.isPro) {
+        badge.textContent = "PRO ACTIVE";
+        badge.className = "badge pro";
+      } else {
+        badge.textContent = "FREE TIER";
+        badge.className = "badge";
+      }
+      document.getElementById("planMeta").textContent =
+        `Alertas: ${b.unread_notifications ?? 0} · Canales máx: ${b.capabilities?.maxLinkedChannels ?? 1}`;
+
+      document.getElementById("adminTabBtn").classList.toggle("hidden", !b.is_admin);
+      if (b.is_admin && !document.getElementById("tab-admin").classList.contains("hidden")) {
+        loadAdminOverview();
+      }
+    }
+
+    function renderDirCategories() {
+      const cats = state.bootstrap?.categories || [];
+      const box = document.getElementById("dirCategories");
+      box.innerHTML = `<button class="chip ${!state.selectedDirCategory ? "selected" : ""}" onclick="selectDirCat('')">Todas</button>` +
+        cats.map((c) =>
+          `<button class="chip ${state.selectedDirCategory === c.code ? "selected" : ""}" onclick="selectDirCat('${c.code}')">${c.label}</button>`
+        ).join("");
+    }
+
+    function selectDirCat(code) {
+      state.selectedDirCategory = code;
+      renderDirCategories();
+      loadDirectory(0);
+    }
+
+    async function loadDirectory(page = 0) {
+      const q = encodeURIComponent(document.getElementById("dirSearch").value.trim());
+      const cat = encodeURIComponent(state.selectedDirCategory);
+      const data = await apiFetch(`/api/directory?page=${page}&q=${q}&category=${cat}`);
+      state.dirPage = data.page;
+
+      const listEl = document.getElementById("dirList");
+      if (!data.items.length) {
+        listEl.innerHTML = `<div class="card muted">No hay campañas públicas con este filtro.</div>`;
+      } else {
+        listEl.innerHTML = data.items.map((c) => `
+          <div class="card">
+            <div class="row-between">
+              <strong class="font-display" style="font-size:13px;">${c.title}</strong>
+              <span class="badge ${c.is_sponsored ? "pro" : c.is_featured ? "amber" : ""}">${c.is_sponsored ? "PATROCINADA" : c.is_featured ? "DESTACADA" : "ACTIVA"}</span>
+            </div>
+            <div class="muted" style="margin:5px 0;">${c.description || ""}</div>
+            <div class="muted">Autor: ${c.author_label} · Categorías: ${c.category_labels}</div>
+            <div class="muted font-mono" style="font-size:11px; margin-top:2px;">Slots: ${c.participants_count}${c.max_participants ? "/" + c.max_participants : " (∞)"}${c.countdown_label ? " · ⏳ " + c.countdown_label : ""}</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="small" onclick="unlockCampaign(${c.id})">Desbloquear</button>
+              <button class="small secondary" onclick="toggleFav(${c.id})">${c.is_favorite ? "💖 Guardada" : "⭐ Guardar"}</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const pager = document.getElementById("dirPager");
+      pager.innerHTML = `
+        <button class="small secondary" ${data.page <= 0 ? "disabled" : ""} onclick="loadDirectory(${data.page - 1})">Anterior</button>
+        <span class="muted font-mono">Pág ${data.page + 1} / ${data.total_pages}</span>
+        <button class="small secondary" ${data.page + 1 >= data.total_pages ? "disabled" : ""} onclick="loadDirectory(${data.page + 1})">Siguiente</button>
+      `;
+    }
+
+    async function unlockCampaign(id) {
+      await apiFetch("/api/campaigns/unlock", {
+        method: "POST",
+        body: JSON.stringify({ campaign_id: id }),
+      });
+      showToast("Revisa el chat del bot para completar o ver el contenido.");
+    }
+
+    async function toggleFav(id) {
+      const r = await apiFetch("/api/favorites/toggle", {
+        method: "POST",
+        body: JSON.stringify({ campaign_id: id }),
+      });
+      showToast(r.is_favorite ? "Añadida a favoritos" : "Quitada de favoritos");
+      loadDirectory(state.dirPage);
+    }
+
+    function renderEditorCategories() {
+      const cats = state.bootstrap?.categories || [];
+      const isPro = Boolean(state.bootstrap?.capabilities?.isPro);
+      const box = document.getElementById("edCategories");
+      box.innerHTML = cats.map((c) => {
+        const locked = c.popular_pro_only && !isPro;
+        const picked = state.selectedEditorCats.includes(c.code);
+        return `<button class="chip ${picked ? "selected" : ""}" ${locked ? "disabled" : ""} onclick="toggleEditorCat('${c.code}')">${locked ? "🔒 " : ""}${c.label}</button>`;
+      }).join("");
+    }
+
+    function toggleEditorCat(code) {
+      const maxCats = state.bootstrap?.capabilities?.maxCategories || 1;
+      if (state.selectedEditorCats.includes(code)) {
+        state.selectedEditorCats = state.selectedEditorCats.filter((x) => x !== code);
+      } else {
+        if (state.selectedEditorCats.length >= maxCats) {
+          showToast(`Máximo ${maxCats} categoría(s) en tu plan`);
+          return;
+        }
+        state.selectedEditorCats.push(code);
+      }
+      renderEditorCategories();
+    }
+
+    function resetEditor() {
+      state.editingId = null;
+      state.selectedEditorCats = [];
+      ["edTitle", "edDesc", "edLocked", "edChannel", "edGroup", "edUrl", "edStart", "edEnd"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("edVisibility").value = "public";
+      document.getElementById("edFriends").value = "0";
+      renderEditorCategories();
+    }
+
+    async function saveCampaign(action) {
+      const draft = {
+        editing_campaign_id: state.editingId,
+        title: document.getElementById("edTitle").value.trim(),
+        description: document.getElementById("edDesc").value.trim(),
+        locked_content: document.getElementById("edLocked").value.trim(),
+        visibility: document.getElementById("edVisibility").value,
+        categories: state.selectedEditorCats,
+        scheduled_start_at: document.getElementById("edStart").value.trim() || null,
+        scheduled_end_at: document.getElementById("edEnd").value.trim() || null,
+        requirements: {
+          require_channel: Boolean(document.getElementById("edChannel").value.trim()),
+          channel_ref: document.getElementById("edChannel").value.trim() || null,
+          require_group: Boolean(document.getElementById("edGroup").value.trim()),
+          group_ref: document.getElementById("edGroup").value.trim() || null,
+          require_visit_link: Boolean(document.getElementById("edUrl").value.trim()),
+          visit_url: document.getElementById("edUrl").value.trim() || null,
+          invite_friends_count: Number(document.getElementById("edFriends").value || 0),
+        },
+      };
+      const res = await apiFetch("/api/campaigns/save", {
+        method: "POST",
+        body: JSON.stringify({ action, draft }),
+      });
+      showToast(`Campaña #${res.campaign_id} guardada (${res.status})`);
+      resetEditor();
+      await initApp();
+      await loadMyCampaigns("all");
+    }
+
+    async function loadMyCampaigns(filter = "all") {
+      const data = await apiFetch(`/api/campaigns/mine?filter=${filter}`);
+      state.myCampaignsMap = {};
+      for (const c of data.campaigns || []) {
+        state.myCampaignsMap[c.id] = c;
+      }
+      const box = document.getElementById("myCampaignsList");
+      if (!data.campaigns.length) {
+        box.innerHTML = `<div class="muted">Sin campañas en este filtro.</div>`;
+        return;
+      }
+      box.innerHTML = data.campaigns.map((c) => `
+        <div class="card" style="margin-bottom:8px;">
+          <div class="row-between">
+            <strong class="font-mono">#${c.id} · ${c.title}</strong>
+            <span class="badge">${c.status}</span>
+          </div>
+          <div class="muted">${c.category_labels} · ${c.visibility}</div>
+          ${c.rejection_reason ? `<div class="muted" style="color:#ff5c8a;">Motivo: ${c.rejection_reason}</div>` : ""}
+          <div style="margin-top:6px;">
+            <button class="small secondary" onclick="editExistingById(${c.id})">Editar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function editExistingById(id) {
+      const c = state.myCampaignsMap[id];
+      if (!c) return;
+      state.editingId = c.id;
+      state.selectedEditorCats = c.categories || [];
+      document.getElementById("edTitle").value = c.title || "";
+      document.getElementById("edDesc").value = c.description || "";
+      document.getElementById("edLocked").value = c.locked_content || "";
+      document.getElementById("edVisibility").value = c.visibility || "public";
+      document.getElementById("edChannel").value = c.requirements?.channel_ref || "";
+      document.getElementById("edGroup").value = c.requirements?.group_ref || "";
+      document.getElementById("edUrl").value = c.requirements?.visit_url || "";
+      document.getElementById("edFriends").value = c.requirements?.invite_friends_count || 0;
+      renderEditorCategories();
+      showToast(`Editando campaña #${c.id}`);
+    }
+
+    function renderShop() {
+      const b = state.bootstrap;
+      if (!b) return;
+      const caps = b.capabilities || {};
+      const coin = b.coin_symbol || "GLD";
+      document.getElementById("addonStockInfo").textContent =
+        `Stock: Contador=${caps.availableCountdownUnits ?? 0} · Privada=${caps.availablePrivateUnits ?? 0} · ModoPRO=${caps.availableProModeUnits ?? 0}`;
+
+      const catalog = b.pricing?.addon_catalog || {};
+      document.getElementById("addonSelector").innerHTML = Object.values(catalog).map((a) => {
+        const countInCart = state.cart.items
+          .filter((i) => i.addonCode === a.code)
+          .reduce((s, i) => s + i.quantity, 0);
+        return `<button class="chip ${state.cart.activeAddon === a.code ? "selected" : ""}" onclick="pickAddon('${a.code}')">${a.shortTitle} (${countInCart})</button>`;
+      }).join("");
+
+      const isProMode = state.cart.activeAddon === "addon_1_pro_mode";
+      document.getElementById("proModesBox").classList.toggle("hidden", !isProMode);
+      if (isProMode) {
+        const modes = b.pricing?.premium_modes || {};
+        document.getElementById("proModesChips").innerHTML = Object.values(modes).map((m) => {
+          const active = state.cart.selectedModes.includes(m.key);
+          return `<button class="chip ${active ? "selected" : ""}" onclick="toggleProMode('${m.key}')">${m.label} (+${m.baseGld})</button>`;
+        }).join("");
+      }
+
+      document.getElementById("pendingQtyLabel").textContent = `Pendiente: ${state.cart.pendingQty} ud`;
+
+      const durs = b.pricing?.addon_durations || {};
+      document.getElementById("durationChips").innerHTML = Object.values(durs).map((d) =>
+        `<button class="chip ${state.cart.duration === d.code ? "selected" : ""}" onclick="pickDuration('${d.code}')">${d.label}</button>`
+      ).join("");
+
+      const durObj = durs[state.cart.duration] || { multiplier: 1 };
+      let total = 0;
+      document.getElementById("cartItemsBox").innerHTML = state.cart.items.length
+        ? state.cart.items.map((it, idx) => {
+            const def = catalog[it.addonCode];
+            let unitBase = def?.baseGld || 80;
+            if (it.addonCode === "addon_1_pro_mode" && it.selectedModes?.length) {
+              unitBase = it.selectedModes.reduce((sum, mk) => sum + (b.pricing.premium_modes[mk]?.baseGld || 0), 0);
+            }
+            const sub = Math.max(10, Math.round(unitBase * it.quantity * durObj.multiplier));
+            total += sub;
+            return `<div class="row-between muted font-mono" style="margin:4px 0; font-size:11px;">
+              <span>${it.quantity}x ${def?.shortTitle} ${it.addonCode === "addon_1_pro_mode" ? "[" + it.selectedModes.join(", ") + "]" : ""}</span>
+              <span>${sub} ${coin} <button class="small secondary" onclick="removeCartItem(${idx})">x</button></span>
+            </div>`;
+          }).join("")
+        : `<div class="muted">Carrito vacío</div>`;
+
+      document.getElementById("checkoutBtn").textContent = `Pagar carrito (${total} ${coin})`;
+
+      const plans = b.pricing?.vip_plans || {};
+      document.getElementById("proPlansBox").innerHTML = Object.values(plans).map((p) =>
+        `<button class="small magenta" onclick="buyPro('${p.code}')">PRO ${p.code} (${p.gld} ${coin})</button>`
+      ).join("");
+
+      const packs = b.pricing?.coin_packages || {};
+      document.getElementById("starsPacksBox").innerHTML = Object.values(packs).map((pk) =>
+        `<button class="small secondary" onclick="requestStars('${pk.code}')">${pk.stars} ⭐ → ${pk.baseCoins + pk.bonusCoins} ${coin}</button>`
+      ).join("");
+    }
+
+    function pickAddon(code) { state.cart.activeAddon = code; renderShop(); }
+    function toggleProMode(mk) {
+      const arr = state.cart.selectedModes;
+      state.cart.selectedModes = arr.includes(mk) ? arr.filter((x) => x !== mk) : [...arr, mk];
+      renderShop();
+    }
+    function addQty(n) { state.cart.pendingQty = Math.min(20, state.cart.pendingQty + n); renderShop(); }
+    function pickDuration(d) { state.cart.duration = d; renderShop(); }
+    function addToCart() {
+      const modes = state.cart.activeAddon === "addon_1_pro_mode" ? [...state.cart.selectedModes].sort() : [];
+      state.cart.items.push({ addonCode: state.cart.activeAddon, quantity: state.cart.pendingQty, selectedModes: modes });
+      state.cart.pendingQty = 1;
+      renderShop();
+    }
+    function removeCartItem(i) { state.cart.items.splice(i, 1); renderShop(); }
+    function clearCart() { state.cart.items = []; renderShop(); }
+
+    async function checkoutCart() {
+      const r = await apiFetch("/api/addons/checkout", {
+        method: "POST",
+        body: JSON.stringify({ cart: state.cart }),
+      });
+      state.cart.items = [];
+      showToast(`Compra completada. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
+      await initApp();
+    }
+
+    async function buyPro(planCode) {
+      const r = await apiFetch("/api/pro/buy", {
+        method: "POST",
+        body: JSON.stringify({ plan_code: planCode }),
+      });
+      showToast(`Plan PRO activado. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
+      await initApp();
+    }
+
+    async function requestStars(packCode) {
+      await apiFetch("/api/stars/request-invoice", {
+        method: "POST",
+        body: JSON.stringify({ pack_code: packCode }),
+      });
+      showToast("Factura de Estrellas enviada al chat del bot.");
+    }
+
+    function renderMore() {
+      const b = state.bootstrap;
+      if (!b) return;
+      const coin = b.coin_symbol || "GLD";
+      const chs = b.channels || [];
+      document.getElementById("channelsLimitInfo").textContent =
+        `Vinculados: ${chs.length} / ${b.capabilities?.maxLinkedChannels ?? 1}. También puedes reenviar un post al bot o usar /conectar en el canal.`;
+      document.getElementById("channelsList").innerHTML = chs.length
+        ? chs.map((c) => `<div class="muted font-mono">• ${c.channel_title || c.channel_username || c.chat_id}</div>`).join("")
+        : `<div class="muted">Sin canales vinculados</div>`;
+
+      const ref = b.referrals || {};
+      document.getElementById("referralStatsBox").innerHTML = `
+        <div class="muted">Saldo ganado por referidos: <strong class="font-mono" style="color:var(--neon-lime);">${ref.earnedGld ?? 0} ${coin}</strong></div>
+        <div class="muted">Invitados conseguidos hoy: <strong class="font-mono">${ref.todayInvites ?? 0}</strong></div>
+        <div class="muted">Invitados totales: <strong class="font-mono">${ref.totalInvites ?? 0}</strong> (Cualificados: ${ref.qualifiedInvites ?? 0})</div>
+      `;
+    }
+
+    async function linkChannel() {
+      const ref = document.getElementById("channelRefInput").value.trim();
+      if (!ref) return;
+      await apiFetch("/api/channels/link", {
+        method: "POST",
+        body: JSON.stringify({ channel_ref: ref }),
+      });
+      document.getElementById("channelRefInput").value = "";
+      showToast("Canal verificado y vinculado");
+      await initApp();
+    }
+
+    function copyReferralLink() {
+      const link = state.bootstrap?.referrals?.referral_link;
+      if (!link) return showToast("Enlace no disponible");
+      navigator.clipboard?.writeText(link);
+      showToast("Enlace de referido copiado");
+    }
+
+    async function loadNotifications() {
+      const data = await apiFetch("/api/notifications");
+      const box = document.getElementById("notificationsList");
+      box.innerHTML = (data.notifications || []).length
+        ? data.notifications.map((n) => `<div style="margin-bottom:6px;"><strong>${n.title}</strong><div class="muted">${n.body}</div></div>`).join("")
+        : `<div class="muted">Sin notificaciones</div>`;
+    }
+
+    async function loadAdminOverview() {
+      const data = await apiFetch("/api/admin/overview");
+      const m = data.metrics || {};
+      document.getElementById("adminStatsBox").textContent =
+        `Campañas: ${m.active_campaigns ?? 0}/${m.total_campaigns ?? 0} activas · Revisión: ${m.pending_review_count ?? 0} · Solicitudes: ${m.pending_boosts_count ?? 0}`;
+
+      const campBox = document.getElementById("adminPendingCampaigns");
+      campBox.innerHTML = (data.pending_campaigns || []).length
+        ? data.pending_campaigns.map((c) => `
+            <div class="card" style="margin-bottom:8px;">
+              <strong>#${c.id} · ${c.title}</strong>
+              <div class="muted">Autor ID: ${c.owner_telegram_id} · ${c.visibility}</div>
+              <div class="muted">${c.description || ""}</div>
+              <div class="row" style="margin-top:6px;">
+                <button class="small" onclick="moderateCampaign(${c.id}, 'approve')">Aprobar</button>
+                <button class="small secondary" onclick="moderateCampaign(${c.id}, 'reject')">Rechazar</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="muted">No hay campañas pendientes de revisión.</div>`;
+
+      const reqBox = document.getElementById("adminPendingRequests");
+      const coin = state.bootstrap?.coin_symbol || "GLD";
+      const boosts = data.pending_boosts || [];
+      state.pendingBoostsMap = {};
+      for (const r of boosts) {
+        state.pendingBoostsMap[`${r.request_type}:${r.id}`] = r;
+      }
+
+      reqBox.innerHTML = boosts.length
+        ? boosts.map((r) => `
+            <div class="card" style="margin-bottom:8px;">
+              <strong>Solicitud #${r.id} · ${r.request_type} (${r.tier_code || "7d"})</strong>
+              <div class="muted font-mono">Campaña #${r.campaign_id} · UID ${r.owner_telegram_id} · ${r.gld_amount} ${coin}</div>
+              <div class="row" style="margin-top:6px;">
+                <button class="small" onclick="resolveRequest('${r.request_type}', ${r.id}, 'approve')">Aprobar</button>
+                <button class="small secondary" onclick="resolveRequest('${r.request_type}', ${r.id}, 'reject')">Rechazar + Reembolso</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="muted">No hay solicitudes pendientes.</div>`;
+
+      const usersBox = document.getElementById("adminUsersList");
+      usersBox.innerHTML = (data.users || []).slice(0, 10).map((u) => `
+        <div class="row-between muted font-mono" style="padding:5px 0; border-bottom:1px solid var(--border-soft); font-size:11px;">
+          <span onclick="document.getElementById('adminTargetUid').value='${u.telegram_id}'" style="cursor:pointer; color:var(--text-main);">
+            <strong>${u.username ? "@" + u.username : u.telegram_id}</strong> · ${u.coins_balance ?? 0} ${coin} ${u.is_vip ? "· ⭐PRO" : ""} ${u.is_banned ? "· 🚫BAN" : ""}
+          </span>
+          <span>ID:${u.telegram_id}</span>
+        </div>
+      `).join("");
+    }
+
+    async function moderateCampaign(campaignId, decision) {
+      const reason = document.getElementById("adminRejectReason").value.trim();
+      await apiFetch("/api/admin/campaign-review", {
+        method: "POST",
+        body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
+      });
+      showToast(decision === "approve" ? `Campaña #${campaignId} aprobada` : `Campaña #${campaignId} rechazada`);
+      await loadAdminOverview();
+    }
+
+    async function resolveRequest(requestType, requestId, decision) {
+      const reason = document.getElementById("adminRejectReason").value.trim();
+      await apiFetch("/api/admin/boost-review", {
+        method: "POST",
+        body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
+      });
+      showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
+      await loadAdminOverview();
+    }
+
+    async function adminUserAction(action) {
+      const targetId = Number(document.getElementById("adminTargetUid").value || 0);
+      const rawAmt = Number(document.getElementById("adminAmount").value || 0);
+      const message = document.getElementById("adminDmText").value.trim();
+      if (!targetId) return showToast("Indica el Telegram ID del usuario");
+
+      const payload = { target_telegram_id: targetId, action };
+      if (action === "adjust_gld") payload.amount = rawAmt;
+      if (action === "grant_vip") payload.days = rawAmt || 30;
+      if (action === "dm") payload.message = message;
+
+      await apiFetch("/api/admin/user-action", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      showToast(`Acción '${action}' aplicada a ${targetId}`);
+      await loadAdminOverview();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
